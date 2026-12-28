@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f6">
+<title>SSC CGL Study Tracker</title>
+<style>
+:root{
+  --bg:#faf9f6; --card:#ffffff; --ink:#1b1a17; --muted:#6d6a63; --faint:#9a968d;
+  --line:#e6e2d9; --line2:#f0ece4; --accent:#2f5d50; --accent-soft:#eaf1ed;
+  --warn:#9a5a17; --warn-soft:#fbf0e2; --bad:#a33a32; --bad-soft:#fbeceb;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;
+  padding-bottom:40px;
+}
+h1,h2,h3{margin:0; font-weight:600; letter-spacing:-0.01em}
+h1{font-size:1.35rem}
+h2{font-size:1.05rem}
+h3{font-size:.95rem}
+p{margin:.4em 0}
+a{color:var(--accent)}
+.top{
+  position:sticky; top:0; z-index:20; background:rgba(250,249,246,.94);
+  backdrop-filter:saturate(180%) blur(8px); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px calc(12px) 16px; padding-top:calc(12px + env(safe-area-inset-top));
+}
+.brand{font-weight:600; font-size:.95rem; display:flex; align-items:center; gap:8px; letter-spacing:-.01em}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block;flex:0 0 auto}
+.dot.ok{background:#3f8f5f}
+.dot.warn{background:#c98a2e}
+.dot.err{background:var(--bad)}
+.dot.off{background:#c9c4ba}
+.gear{font-size:1.05rem; color:var(--muted); text-decoration:none; padding:4px 6px; border-radius:8px}
+.gear:hover{background:var(--line2)}
+.tabs{display:flex; gap:4px; padding:8px 12px; position:sticky; top:53px; z-index:19;
+  background:rgba(250,249,246,.94); backdrop-filter:saturate(180%) blur(8px);
+  border-bottom:1px solid var(--line); overflow-x:auto; -webkit-overflow-scrolling:touch}
+.tabs a{
+  flex:0 0 auto; text-decoration:none; color:var(--muted); font-size:.9rem; font-weight:500;
+  padding:7px 13px; border-radius:999px; white-space:nowrap;
+}
+.tabs a.on{background:var(--ink); color:#fff}
+main{max-width:620px; margin:0 auto; padding:16px 16px 0}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:12px}
+.card.flush{padding:0; overflow:hidden}
+.cardhead{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px}
+.cardhead h2{font-size:1rem}
+.muted{color:var(--muted)}
+.faint{color:var(--faint)}
+.small{font-size:.82rem}
+.tiny{font-size:.75rem}
+.mono{font-variant-numeric:tabular-nums}
+hr{border:0; border-top:1px solid var(--line2); margin:14px 0}
+label.fl{display:block; font-size:.8rem; font-weight:500; color:var(--muted); margin:0 0 5px}
+.field{margin-bottom:12px}
+input[type=text],input[type=number],input[type=url],input[type=password],textarea,select{
+  width:100%; padding:10px 11px; font:inherit; font-size:16px; color:var(--ink);
+  background:#fff; border:1px solid var(--line); border-radius:10px; outline:none;
+  -webkit-appearance:none; appearance:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{resize:vertical; min-height:64px; line-height:1.4}
+.g2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.g3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+.g4{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.seg{display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff}
+.seg button{
+  flex:1; padding:9px 4px; font:inherit; font-size:.85rem; background:transparent; border:0;
+  color:var(--muted); cursor:pointer; border-right:1px solid var(--line2);
+}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent); color:#fff}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:11px 16px; font:inherit; font-size:.92rem; font-weight:500; border-radius:10px;
+  border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; text-decoration:none;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
+.btn.accent{background:var(--accent); color:#fff; border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:7px 11px; font-size:.82rem}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.5}
+.stepper{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.stepper .date{font-weight:600; font-size:1.02rem; text-align:center; flex:1; white-space:nowrap}
+.stepper button{
+  font:inherit; font-size:.82rem; padding:7px 11px; border-radius:9px; border:1px solid var(--line);
+  background:#fff; color:var(--muted); cursor:pointer;
+}
+.stats{display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line2);
+  border-radius:12px; overflow:hidden; border:1px solid var(--line2)}
+.stat{background:#fff; padding:12px 13px}
+.stat .k{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--faint); font-weight:600}
+.stat .v{font-size:1.4rem; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.02em; margin-top:2px}
+.stat .s{font-size:.75rem; color:var(--muted)}
+.bars{display:flex; flex-direction:column; gap:9px}
+.bar{display:grid; grid-template-columns:72px 1fr 58px; align-items:center; gap:9px; font-size:.85rem}
+.bar .track{display:block; height:9px; background:var(--line2); border-radius:999px; overflow:hidden; position:relative}
+.bar .fill{display:block; height:100%; background:var(--accent); border-radius:999px}
+.bar .fill.low{background:#c0703f}
+.bar .fill.mid{background:#9a8a3a}
+.bar .val{text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); font-size:.8rem}
+.chart{width:100%; display:block; overflow:visible}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:.75rem; color:var(--muted); margin-top:8px}
+.legend i{display:inline-block; width:10px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px}
+.chips{display:flex; flex-wrap:wrap; gap:7px}
+.chip{
+  font-size:.8rem; padding:6px 11px; border-radius:999px; border:1px solid var(--line);
+  background:#fff; color:var(--muted); text-decoration:none; cursor:pointer;
+}
+.chip.on{background:var(--accent-soft); border-color:#cfe0d8; color:var(--accent); font-weight:500}
+.note{
+  font-size:.82rem; padding:9px 11px; border-radius:10px; background:var(--line2); color:var(--muted);
+}
+.note.ok{background:var(--accent-soft); color:#2a5548}
+.note.warn{background:var(--warn-soft); color:var(--warn)}
+.note.bad{background:var(--bad-soft); color:var(--bad)}
+.status{margin-top:10px; font-size:.85rem; color:var(--muted); min-height:1.3em}
+.status.ok{color:#2a5548}
+.status.warn{color:var(--warn)}
+.status.bad{color:var(--bad)}
+.status a{color:inherit; text-decoration:underline}
+details{border:1px solid var(--line); border-radius:12px; padding:0; background:#fff}
+details>summary{
+  padding:12px 14px; cursor:pointer; font-size:.9rem; font-weight:500; list-style:none;
+  display:flex; justify-content:space-between; align-items:center;
+}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+"; color:var(--faint); font-weight:400}
+details[open]>summary::after{content:"–"}
+details .inner{padding:0 14px 14px}
+.subj{border-top:1px solid var(--line2); padding:12px 0 4px}
+.subj:first-child{border-top:0; padding-top:0}
+.subj .name{font-size:.85rem; font-weight:600; margin-bottom:8px; display:flex; justify-content:space-between}
+table{width:100%; border-collapse:collapse; font-size:.85rem}
+th,td{text-align:left; padding:8px 6px; border-bottom:1px solid var(--line2)}
+th{font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--faint); font-weight:600}
+td.n,th.n{text-align:right; font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.empty{text-align:center; padding:26px 10px; color:var(--muted); font-size:.9rem}
+.q{margin-bottom:16px}
+.q .qt{font-size:.88rem; font-weight:500; margin-bottom:6px}
+.q .qa{font-size:.82rem; color:var(--muted); background:var(--line2); padding:8px 10px; border-radius:8px; margin-bottom:8px; white-space:pre-wrap}
+.foot{max-width:620px; margin:8px auto 0; padding:0 16px; font-size:.75rem; color:var(--faint); text-align:center}
+.row{display:flex; align-items:center; gap:10px; justify-content:space-between}
+.stack{display:flex; flex-direction:column; gap:8px}
+.nowrap{white-space:nowrap}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+@media (max-width:380px){ .g3{grid-template-columns:1fr 1fr} .bar{grid-template-columns:64px 1fr 50px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot off" id="syncDot"></span>SSC CGL Tracker</div>
+  <a class="gear" href="#/settings" aria-label="Settings and sync">⚙</a>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#/" data-tab="today">Today</a>
+  <a href="#/trend" data-tab="trend">Trend</a>
+  <a href="#/week" data-tab="week">Week</a>
+  <a href="#/month" data-tab="month">Month</a>
+</nav>
+<main id="view"></main>
+<div class="foot" id="foot"></div>
+<script>
+(function(){
+'use strict';
+
+/* ------------------------------------------------------------------ */
+/* Storage                                                             */
+/* ------------------------------------------------------------------ */
+var KEY = 'sscTracker.v2';
+var state = {days:{}, weeks:{}, cfg:{url:'', secret:''}, pending:{}, lastSync:null, lastErr:''};
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var o = JSON.parse(raw) || {};
+      state.days = o.days || {};
+      state.weeks = o.weeks || {};
+      state.cfg = o.cfg || {url:'', secret:''};
+      state.pending = o.pending || {};
+      state.lastSync = o.lastSync || null;
+      state.lastErr = o.lastErr || '';
+    }
+  }catch(e){}
+  migrateLegacy();
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      days:state.days, weeks:state.weeks, cfg:state.cfg,
+      pending:state.pending, lastSync:state.lastSync, lastErr:state.lastErr
+    }));
+    return true;
+  }catch(e){ return false; }
+}
+
+/* The first version of this app kept its days under another key. Fold any
+   date-keyed record map we find into the new store so replacing the file
+   does not lose an existing log. */
+function migrateLegacy(){
+  try{
+    var names = [];
+    for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k) names.push(k); }
+    var imported = 0;
+    for(var n=0;n<names.length;n++){
+      var key = names[n];
+      if(key === KEY) continue;
+      var raw = localStorage.getItem(key);
+      if(!raw) continue;
+      var c0 = raw.charAt(0);
+      if(c0 !== '{' && c0 !== '[') continue;
+      var o; try{ o = JSON.parse(raw); }catch(e){ continue; }
+      if(!o || typeof o !== 'object') continue;
+      var keys = Array.isArray(o) ? o.map(function(_, idx){ return idx; }) : Object.keys(o);
+      for(var j=0;j<keys.length;j++){
+        var r = o[keys[j]];
+        if(!r || typeof r !== 'object' || Array.isArray(r)) continue;
+        var d = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(r.date||'')) ? String(r.date) : null;
+        if(!d && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(keys[j]))) d = String(keys[j]);
+        if(!d) continue;
+        if(!state.days[d]){ state.days[d] = normalise(r, d); imported++; }
+      }
+    }
+    if(imported) saveState();
+  }catch(e){}
+}
+
+/* Dates and numbers                                                   */
+/* ------------------------------------------------------------------ */
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var WD  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function pad2(n){ return (n<10?'0':'')+n; }
+function isoOf(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function parseISO(s){ var p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
+function addDays(s,n){ var d=parseISO(s); d.setDate(d.getDate()+n); return isoOf(d); }
+function mondayOf(s){ var d=parseISO(s); var w=(d.getDay()+6)%7; d.setDate(d.getDate()-w); return isoOf(d); }
+function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+function fmtDay(s){ var d=parseISO(s); return WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; }
+function fmtLong(s){ var d=parseISO(s); return WD[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(); }
+function fmtStepper(s){
+  var d = parseISO(s);
+  var base = WD[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()];
+  return (d.getFullYear() === new Date().getFullYear()) ? base : base+' '+d.getFullYear();
+}
+function fmtShort(s){ var d=parseISO(s); return d.getDate()+' '+MON[d.getMonth()]; }
+function fmtMonth(y,m){ return MON[m]+' '+y; }
+
+function num(v){
+  if(v===null||v===undefined||v==='') return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+function avg(a){ if(!a.length) return null; var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
+function sum(a){ var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s; }
+function f1(n){ return (n===null||n===undefined||isNaN(n)) ? '–' : (Math.round(n*10)/10).toFixed(1); }
+function f0(n){ return (n===null||n===undefined||isNaN(n)) ? '–' : String(Math.round(n)); }
+function esc(s){
+  return String(s===null||s===undefined?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function clamp(n,lo,hi){ return Math.max(lo, Math.min(hi, n)); }
+
+/* ------------------------------------------------------------------ */
+/* Records                                                             */
+/* ------------------------------------------------------------------ */
+var SUBJECTS = [
+  {id:'maths', name:'Maths'},
+  {id:'reasoning', name:'Reasoning'},
+  {id:'english', name:'English'},
+  {id:'gk', name:'GK'}
+];
+var SECTION_KEYS = [
+  {id:'en', name:'English'},
+  {id:'re', name:'Reasoning'},
+  {id:'ma', name:'Maths'},
+  {id:'gk', name:'GK'}
+];
+
+function blankSub(){ return {hours:null, pyq:null, topic:'', revised:false, revisedTopic:''}; }
+function blankDay(date){
+  return {
+    date: date, hours:null, sleep:null, energy:null, gym:null, diet:null,
+    mock:{taken:false, total:null, en:null, re:null, ma:null, gk:null, neg:null, paper:''},
+    errors:{concept:null, calc:null, silly:null, time:null},
+    weakTopic:'', tomorrowFirst:'', notes:'',
+    subjects:{maths:blankSub(), reasoning:blankSub(), english:blankSub(), gk:blankSub()},
+    updatedAt:null
+  };
+}
+
+function normalise(rec, date){
+  var b = blankDay(date || (rec && rec.date));
+  if(!rec) return b;
+  b.date = /^\d{4}-\d{2}-\d{2}$/.test(String(rec.date||'')) ? String(rec.date) : b.date;
+  b.hours = num(rec.hours); b.sleep = num(rec.sleep); b.energy = num(rec.energy);
+  b.gym = (rec.gym===true||rec.gym==='yes'||rec.gym==='true') ? true : ((rec.gym===false||rec.gym==='no') ? false : null);
+  b.diet = rec.diet || null;
+  var m = rec.mock || {};
+  b.mock = {
+    taken: !!m.taken,
+    total:num(m.total), en:num(m.en), re:num(m.re), ma:num(m.ma), gk:num(m.gk),
+    neg:num(m.neg), paper:m.paper ? String(m.paper) : ''
+  };
+  if(!b.mock.taken && (b.mock.total!=null || b.mock.en!=null || b.mock.re!=null || b.mock.ma!=null || b.mock.gk!=null)) b.mock.taken = true;
+  var e = rec.errors || {};
+  b.errors = {concept:num(e.concept), calc:num(e.calc), silly:num(e.silly), time:num(e.time)};
+  b.weakTopic = rec.weakTopic ? String(rec.weakTopic) : '';
+  b.tomorrowFirst = rec.tomorrowFirst ? String(rec.tomorrowFirst) : '';
+  b.notes = rec.notes ? String(rec.notes) : '';
+  var s = rec.subjects || {};
+  SUBJECTS.forEach(function(sub){
+    var x = s[sub.id] || {};
+    b.subjects[sub.id] = {
+      hours:num(x.hours), pyq:num(x.pyq),
+      topic:x.topic ? String(x.topic) : '',
+      revised: x.revised===true || x.revised==='yes',
+      revisedTopic:x.revisedTopic ? String(x.revisedTopic) : ''
+    };
+  });
+  b.updatedAt = rec.updatedAt || null;
+  return b;
+}
+
+function getDay(date){ return state.days[date] || blankDay(date); }
+function dayList(){ return Object.keys(state.days).sort().map(function(k){ return state.days[k]; }); }
+function dayListBetween(a,b){
+  return dayList().filter(function(d){ return d.date>=a && d.date<=b; });
+}
+function mockList(list){
+  return (list||dayList()).filter(function(d){ return d.mock && d.mock.taken && num(d.mock.total)!=null; });
+}
+function sectionAvg(key, list){
+  var m = mockList(list).filter(function(d){ return num(d.mock[key])!=null; });
+  return m.length ? avg(m.map(function(d){ return num(d.mock[key]); })) : null;
+}
+function hoursSum(list){
+  var withHours = (list||dayList()).filter(function(d){ return num(d.hours)!=null; });
+  return withHours.length ? sum(withHours.map(function(d){ return num(d.hours); })) : 0;
+}
+function streak(){
+  var d = todayISO();
+  if(!state.days[d]) d = addDays(d,-1);
+  var n = 0;
+  while(state.days[d]){ n++; d = addDays(d,-1); }
+  return n;
+}
+function errorTotals(list){
+  var t = {concept:0, calc:0, silly:0, time:0};
+  (list||dayList()).forEach(function(d){
+    ['concept','calc','silly','time'].forEach(function(k){
+      var v = num(d.errors && d.errors[k]); if(v) t[k]+=v;
+    });
+  });
+  return t;
+}
+function weakTopics(list, limit){
+  var counts = {}, order = [];
+  (list||dayList()).slice().reverse().forEach(function(d){
+    var t = (d.weakTopic||'').trim();
+    if(!t) return;
+    var key = t.toLowerCase();
+    if(!counts[key]){ counts[key] = {label:t, n:0, last:d.date}; order.push(key); }
+    counts[key].n++;
+    if(d.date > counts[key].last) counts[key].last = d.date;
+  });
+  order.sort(function(a,b){ return counts[b].n - counts[a].n; });
+  return order.slice(0, limit||6).map(function(k){ return counts[k]; });
+}
+
+/* ------------------------------------------------------------------ */
+/* Sync with the Google Sheet                                          */
+/* ------------------------------------------------------------------ */
+var syncBusy = null;
+var lastAutoPull = 0;
+
+function cfgReady(){ return !!(state.cfg.url && state.cfg.secret); }
+function endpoint(){ return (state.cfg.url||'').trim(); }
+function withSecret(u){
+  return u + (u.indexOf('?')>=0 ? '&' : '?') + 'secret=' + encodeURIComponent(state.cfg.secret);
+}
+function tsOf(rec){
+  if(!rec || !rec.updatedAt) return 0;
+  var t = Date.parse(rec.updatedAt);
+  return isNaN(t) ? 0 : t;
+}
+function queue(key){ state.pending[key] = true; }
+function unqueue(key){ delete state.pending[key]; }
+function pendingCount(){ return Object.keys(state.pending).length; }
+
+function jsonp(url){
+  return new Promise(function(resolve, reject){
+    var name = 'sscCb' + Math.floor(Math.random()*1e9);
+    var s = document.createElement('script');
+    var done = false;
+    var timer = setTimeout(function(){ if(!done){ cleanup(); reject(new Error('No reply from the sheet.')); } }, 20000);
+    function cleanup(){
+      try{ delete window[name]; }catch(e){ window[name] = undefined; }
+      if(s.parentNode) s.parentNode.removeChild(s);
+      clearTimeout(timer);
+    }
+    window[name] = function(data){ done = true; cleanup(); resolve(data); };
+    s.onerror = function(){ if(!done){ cleanup(); reject(new Error('Could not reach the sheet.')); } };
+    s.src = url.replace('callback=cb', 'callback=' + name);
+    document.head.appendChild(s);
+  });
+}
+
+function pullRemote(){
+  var url = withSecret(endpoint());
+  return fetch(url, {method:'GET', redirect:'follow', cache:'no-store'})
+    .then(function(r){ return r.text(); })
+    .then(function(t){ var d = JSON.parse(t); if(!d || d.ok===false) throw new Error((d&&d.error)||'Rejected by the sheet.'); return d; })
+    .catch(function(){
+      return jsonp(url + '&callback=cb').then(function(d){
+        if(!d || d.ok===false) throw new Error((d&&d.error)||'Rejected by the sheet.');
+        return d;
+      });
+    });
+}
+
+function postJson(body){
+  return fetch(endpoint(), {
+    method:'POST', redirect:'follow',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(body)
+  })
+  .then(function(r){ return r.text(); })
+  .then(function(t){
+    var d = JSON.parse(t);
+    if(!d || d.ok===false) throw new Error((d&&d.error)||'Rejected by the sheet.');
+    return d;
+  });
+}
+
+function pushKey(key){
+  var parts = key.split(':'), kind = parts[0], id = parts.slice(1).join(':');
+  var rec = null, body = null;
+  if(kind==='del'){
+    body = {secret: state.cfg.secret, type:'delete', date:id};
+  } else {
+    rec = kind==='day' ? state.days[id] : state.weeks[id];
+    if(!rec){ unqueue(key); return Promise.resolve({ok:true, action:'nothing'}); }
+    body = {secret: state.cfg.secret, type: kind, record: rec};
+  }
+  return postJson(body)
+    .then(function(d){
+      unqueue(key); state.lastSync = new Date().toISOString(); state.lastErr = '';
+      return d;
+    })
+    .catch(function(err){
+      // A blocked cross-origin reply is not proof the write failed: send it
+      // opaque, then read the sheet back to see whether the row arrived.
+      return fetch(endpoint(), {
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify(body)
+      })
+      .then(function(){ return pullRemote(); })
+      .then(function(remote){
+        var landed;
+        if(kind==='del') landed = !(remote.days && remote.days[id]);
+        else if(kind==='day') landed = !!(remote.days && remote.days[id] && tsOf(remote.days[id]) >= tsOf(rec));
+        else landed = !!(remote.weeks && remote.weeks[id]);
+        if(landed){
+          unqueue(key); state.lastSync = new Date().toISOString(); state.lastErr = '';
+          return {ok:true, action:'confirmed'};
+        }
+        throw err;
+      });
+    });
+}
+
+function mergeRemote(remote){
+  var changed = false;
+  var rd = remote.days || {}, rw = remote.weeks || {};
+  Object.keys(rd).forEach(function(k){
+    if(state.pending['del:'+k]) return;   // deleted here, not yet deleted in the sheet
+    var incoming = normalise(rd[k], k);
+    var local = state.days[k];
+    if(!local || tsOf(incoming) >= tsOf(local)){ state.days[k] = incoming; changed = true; }
+    else { queue('day:' + k); }
+  });
+  Object.keys(rw).forEach(function(k){
+    var incoming = rw[k] || {};
+    var local = state.weeks[k];
+    if(!local || tsOf(incoming) >= tsOf(local)){ state.weeks[k] = incoming; changed = true; }
+    else { queue('week:' + k); }
+  });
+  Object.keys(state.days).forEach(function(k){ if(!rd[k]) queue('day:' + k); });
+  Object.keys(state.weeks).forEach(function(k){ if(!rw[k]) queue('week:' + k); });
+  return changed;
+}
+
+function flushPending(){
+  if(!cfgReady()) return Promise.resolve({sent:0, failed:0});
+  var keys = Object.keys(state.pending);
+  if(!keys.length) return Promise.resolve({sent:0, failed:0});
+  var sent = 0, failed = 0;
+  return keys.reduce(function(chain, key){
+    return chain.then(function(){
+      return pushKey(key)
+        .then(function(){ sent++; })
+        .catch(function(err){ failed++; state.lastErr = String(err && err.message || err); });
+    });
+  }, Promise.resolve()).then(function(){
+    saveState(); updateSyncUI();
+    return {sent:sent, failed:failed};
+  });
+}
+
+function syncAll(){
+  if(!cfgReady()){ updateSyncUI(); return Promise.resolve({skipped:true}); }
+  if(syncBusy) return syncBusy;
+  var pullFailed = false;
+  syncBusy = pullRemote()
+    .then(function(remote){ mergeRemote(remote); saveState(); })
+    .catch(function(err){ pullFailed = true; state.lastErr = String(err && err.message || err); })
+    .then(function(){ return flushPending(); })
+    .then(function(res){
+      lastAutoPull = Date.now();
+      syncBusy = null;
+      res = res || {sent:0, failed:0};
+      if(pullFailed) res = {sent:res.sent, failed:res.failed+1};
+      saveState(); updateSyncUI();
+      return res;
+    })
+    .catch(function(err){
+      state.lastErr = String(err && err.message || err);
+      syncBusy = null;
+      saveState(); updateSyncUI();
+      return {sent:0, failed:1};
+    });
+  return syncBusy;
+}
+
+function timeAgo(iso){
+  if(!iso) return 'never';
+  var t = Date.parse(iso);
+  if(isNaN(t)) return 'never';
+  var s = Math.max(0, Math.round((Date.now()-t)/1000));
+  if(s < 60) return 'just now';
+  if(s < 3600) return Math.round(s/60)+' min ago';
+  if(s < 86400) return Math.round(s/3600)+' h ago';
+  return Math.round(s/86400)+' d ago';
+}
+
+function updateSyncUI(){
+  var dot = document.getElementById('syncDot');
+  var foot = document.getElementById('foot');
+  var n = pendingCount();
+  var cls = 'dot off', msg = 'Saved in this browser only. Add your Google Sheet in Settings to keep it on every device.';
+  if(cfgReady()){
+    if(n){ cls = 'dot warn'; msg = n + (n===1 ? ' entry is' : ' entries are') + ' waiting to reach your sheet.'; }
+    else if(state.lastErr){ cls = 'dot err'; msg = 'Last sync failed: ' + state.lastErr; }
+    else { cls = 'dot ok'; msg = 'In your Google Sheet · synced ' + timeAgo(state.lastSync) + '.'; }
+  }
+  if(dot) dot.className = cls;
+  if(foot) foot.textContent = msg;
+}
+
+/* ------------------------------------------------------------------ */
+/* Small UI helpers                                                    */
+/* ------------------------------------------------------------------ */
+var ERR_LABEL = {concept:'concept gaps', calc:'calculation slips', silly:'silly mistakes', time:'time pressure'};
+
+function segHTML(id, opts, value){
+  var v0 = (value===null||value===undefined) ? '' : String(value);
+  return '<div class="seg" id="'+id+'">' + opts.map(function(o){
+    var v = (o.v===null) ? '' : String(o.v);
+    return '<button type="button" data-v="'+esc(v)+'" class="'+(v===v0?'on':'')+'">'+esc(o.t)+'</button>';
+  }).join('') + '</div>';
+}
+function bindSeg(id, onChange){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if(!b) return;
+    Array.prototype.forEach.call(el.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    if(onChange) onChange(b.getAttribute('data-v'));
+  });
+}
+function segVal(id){
+  var el = document.getElementById(id);
+  if(!el) return '';
+  var on = el.querySelector('button.on');
+  return on ? on.getAttribute('data-v') : '';
+}
+function val(id){
+  var el = document.getElementById(id);
+  return el ? el.value : '';
+}
+function setStatus(cls, html){
+  var el = document.getElementById('saveStatus');
+  if(!el) return;
+  el.className = 'status ' + (cls||'');
+  el.innerHTML = html;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tomorrow's first block                                              */
+/* ------------------------------------------------------------------ */
+function suggestion(){
+  var to = cur.date;
+  var from = addDays(to, -14);
+  var recent = dayListBetween(from, to);
+  var m = mockList(recent);
+  if(!m.length) return null;
+  var weakest = null;
+  SECTION_KEYS.forEach(function(s){
+    var a = sectionAvg(s.id, recent);
+    if(a==null) return;
+    if(!weakest || a < weakest.avg) weakest = {name:s.name, avg:a};
+  });
+  if(!weakest) return null;
+  var errs = errorTotals(recent);
+  var total = errs.concept + errs.calc + errs.silly + errs.time;
+  var domKey = null, domN = 0;
+  ['silly','concept','calc','time'].forEach(function(k){ if(errs[k] > domN){ domN = errs[k]; domKey = k; } });
+  var wt = weakTopics(recent, 1);
+  var topic = wt.length ? wt[0].label : '';
+  var why = weakest.name + ' is your weakest section at ' + f1(weakest.avg) + ' of 50';
+  if(domKey && total) why += ', and ' + domN + ' of ' + total + ' errors were ' + ERR_LABEL[domKey];
+  return {text: weakest.name + (topic ? ': ' + topic : ''), why: why, topic: topic};
+}
+
+/* ------------------------------------------------------------------ */
+/* Today                                                               */
+/* ------------------------------------------------------------------ */
+function stepperHTML(date){
+  var isToday = date === todayISO();
+  return '<div class="stepper">' +
+      '<button type="button" id="prevDay">← Earlier</button>' +
+      '<div class="date">' + esc(fmtStepper(date)) + (isToday ? '<div class="tiny faint">Today</div>' : '<div class="tiny"><a href="#" id="toToday">Back to today</a></div>') + '</div>' +
+      '<button type="button" id="nextDay">Later →</button>' +
+    '</div>';
+}
+
+function viewToday(){
+  var date = cur.date, rec = getDay(date), saved = !!state.days[date];
+  var h = '';
+
+  h += '<div class="card">' + stepperHTML(date) + '</div>';
+
+  var sug = suggestion();
+  if(sug && !rec.tomorrowFirst){
+    h += '<div class="card" id="sugCard">' +
+      '<div class="cardhead"><h2>First block tomorrow</h2><span class="tiny faint">' + esc(fmtShort(addDays(date,1))) + '</span></div>' +
+      '<p style="font-size:.95rem;margin:0 0 6px"><strong>' + esc(sug.text) + '</strong></p>' +
+      '<p class="small muted" style="margin:0 0 12px">' + esc(sug.why) + '.</p>' +
+      '<button class="btn sm accent" type="button" id="useSug">Use this for tomorrow</button>' +
+    '</div>';
+  }
+
+  h += '<div class="card">';
+  h += '<div class="cardhead"><h2>The day</h2><span class="tiny faint">' + (saved ? 'saved' : 'not saved yet') + '</span></div>';
+
+  h += '<div class="g2">' +
+    '<div class="field"><label class="fl" for="f_hours">Study hours</label><input id="f_hours" type="number" inputmode="decimal" step="0.5" min="0" max="24" placeholder="12" value="'+(rec.hours==null?'':rec.hours)+'"></div>' +
+    '<div class="field"><label class="fl" for="f_sleep">Sleep (h)</label><input id="f_sleep" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7" value="'+(rec.sleep==null?'':rec.sleep)+'"></div>' +
+  '</div>';
+
+  h += '<div class="field"><label class="fl">Energy</label>' + segHTML('f_energy',[{v:1,t:'1'},{v:2,t:'2'},{v:3,t:'3'},{v:4,t:'4'},{v:5,t:'5'}], rec.energy) + '</div>';
+  h += '<div class="g2">' +
+    '<div class="field"><label class="fl">Gym</label>' + segHTML('f_gym',[{v:null,t:'–'},{v:'yes',t:'Yes'},{v:'no',t:'No'}], rec.gym===true?'yes':(rec.gym===false?'no':null)) + '</div>' +
+    '<div class="field"><label class="fl">Diet</label>' + segHTML('f_diet',[{v:null,t:'–'},{v:'clean',t:'Clean'},{v:'ok',t:'Okay'},{v:'off',t:'Off'}], rec.diet) + '</div>' +
+  '</div>';
+  h += '</div>';
+
+  /* mock */
+  h += '<div class="card">';
+  h += '<div class="cardhead"><h2>Mock</h2><span class="tiny faint">out of 200</span></div>';
+  h += '<div class="field">' + segHTML('f_mock',[{v:'no',t:'No mock today'},{v:'yes',t:'I took a mock'}], rec.mock.taken?'yes':'no') + '</div>';
+  h += '<div id="mockBody" style="display:'+(rec.mock.taken?'block':'none')+'">';
+  h += '<div class="g2">' +
+    '<div class="field"><label class="fl" for="f_total">Total</label><input id="f_total" type="number" inputmode="decimal" step="0.5" min="0" max="200" placeholder="0" value="'+(rec.mock.total==null?'':rec.mock.total)+'"></div>' +
+    '<div class="field"><label class="fl" for="f_neg">Negative marks</label><input id="f_neg" type="number" inputmode="decimal" step="0.25" min="0" placeholder="0" value="'+(rec.mock.neg==null?'':rec.mock.neg)+'"></div>' +
+  '</div>';
+  h += '<div class="g4">' +
+    SECTION_KEYS.map(function(s){
+      return '<div class="field"><label class="fl" for="f_'+s.id+'">'+esc(s.name)+'</label><input id="f_'+s.id+'" type="number" inputmode="decimal" step="0.5" min="0" max="50" placeholder="50" value="'+(rec.mock[s.id]==null?'':rec.mock[s.id])+'"></div>';
+    }).join('') +
+  '</div>';
+  h += '<div class="field"><label class="fl" for="f_paper">Paper</label><input id="f_paper" type="text" placeholder="e.g. Testbook Tier-I #12" value="'+esc(rec.mock.paper)+'"></div>';
+  h += '<div class="note" id="mockLine"></div>';
+  h += '</div></div>';
+
+  /* errors */
+  h += '<div class="card">';
+  h += '<div class="cardhead"><h2>Why marks went</h2><span class="tiny faint">counts</span></div>';
+  h += '<div class="g4">' +
+    '<div class="field"><label class="fl" for="f_ec">Concept</label><input id="f_ec" type="number" inputmode="numeric" min="0" placeholder="0" value="'+(rec.errors.concept==null?'':rec.errors.concept)+'"></div>' +
+    '<div class="field"><label class="fl" for="f_ecal">Calc</label><input id="f_ecal" type="number" inputmode="numeric" min="0" placeholder="0" value="'+(rec.errors.calc==null?'':rec.errors.calc)+'"></div>' +
+    '<div class="field"><label class="fl" for="f_es">Silly</label><input id="f_es" type="number" inputmode="numeric" min="0" placeholder="0" value="'+(rec.errors.silly==null?'':rec.errors.silly)+'"></div>' +
+    '<div class="field"><label class="fl" for="f_et">Time</label><input id="f_et" type="number" inputmode="numeric" min="0" placeholder="0" value="'+(rec.errors.time==null?'':rec.errors.time)+'"></div>' +
+  '</div>';
+  h += '<div class="field"><label class="fl" for="f_weak">Weakest topic today</label><input id="f_weak" type="text" placeholder="e.g. Partnership" value="'+esc(rec.weakTopic)+'"></div>';
+  h += '<div class="field"><label class="fl" for="f_tomorrow">First block tomorrow</label><input id="f_tomorrow" type="text" placeholder="e.g. Maths: Partnership" value="'+esc(rec.tomorrowFirst)+'"></div>';
+  h += '</div>';
+
+  /* subjects */
+  h += '<details class="card" '+(rec.subjects.maths.hours!=null?'open':'')+'><summary>Subject detail</summary><div class="inner">';
+  h += '<p class="tiny faint" style="margin:0 0 10px">Optional. Hours per subject, PYQs done, the topic you covered, and whether you revised it.</p>';
+  SUBJECTS.forEach(function(s){
+    var x = rec.subjects[s.id];
+    h += '<div class="subj"><div class="name"><span>'+esc(s.name)+'</span>' +
+         '<label class="tiny muted" style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="f_'+s.id+'_rev" '+(x.revised?'checked':'')+'> revised</label></div>' +
+      '<div class="g3">' +
+        '<div class="field" style="margin:0"><label class="fl">Hours</label><input id="f_'+s.id+'_h" type="number" inputmode="decimal" step="0.5" min="0" max="24" placeholder="0" value="'+(x.hours==null?'':x.hours)+'"></div>' +
+        '<div class="field" style="margin:0"><label class="fl">PYQ</label><input id="f_'+s.id+'_pyq" type="number" inputmode="numeric" min="0" placeholder="0" value="'+(x.pyq==null?'':x.pyq)+'"></div>' +
+        '<div class="field" style="margin:0"><label class="fl">Topic</label><input id="f_'+s.id+'_topic" type="text" placeholder="–" value="'+esc(x.topic)+'"></div>' +
+      '</div>' +
+      '<div class="field" id="f_'+s.id+'_revtopic_wrap" style="margin:10px 0 0;display:'+(x.revised?'block':'none')+'"><label class="fl" for="f_'+s.id+'_revtopic">Revised topic</label><input id="f_'+s.id+'_revtopic" type="text" placeholder="What did you revise?" value="'+esc(x.revisedTopic)+'"></div></div>';
+  });
+  h += '<div class="note" id="hoursLine" style="margin-top:10px"></div>';
+  h += '</div></details>';
+
+  /* notes */
+  h += '<div class="card"><div class="field" style="margin:0"><label class="fl" for="f_notes">Anything else</label><textarea id="f_notes" placeholder="One line is enough.">'+esc(rec.notes)+'</textarea></div></div>';
+
+  h += '<div class="card">' +
+    '<button class="btn primary wide" type="button" id="saveBtn">Save '+esc(fmtDay(date))+'</button>' +
+    '<div class="status" id="saveStatus"></div>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<button class="btn ghost sm" type="button" id="clearBtn">'+(saved?'Delete this day':'Clear form')+'</button>' +
+      '<span class="tiny faint">'+(cfgReady()?'Syncs to your sheet':'This device only')+'</span>' +
+    '</div>' +
+  '</div>';
+
+  var logged = Object.keys(state.days).sort().slice(-14).reverse();
+  h += '<div class="card"><div class="cardhead"><h2>Recent days</h2><span class="tiny faint">'+(Object.keys(state.days).length)+' logged</span></div>';
+  h += '<div class="chips" id="histChips">' + histChipsHTML(logged) + '</div></div>';
+
+  return h;
+}
+
+function histChipsHTML(dates){
+  if(!dates.length) return '<span class="small muted">No days logged yet. Save today to start.</span>';
+  return dates.map(function(d){
+    var r = state.days[d];
+    var mark = (r && r.mock && r.mock.taken && num(r.mock.total)!=null) ? ' · '+f1(num(r.mock.total)) : '';
+    return '<a class="chip '+(d===cur.date?'on':'')+'" href="#" data-goto="'+d+'">'+esc(fmtShort(d))+mark+'</a>';
+  }).join('');
+}
+
+function updateMockLine(){
+  var line = document.getElementById('mockLine');
+  if(!line) return;
+  var t = num(val('f_total'));
+  var parts = SECTION_KEYS.map(function(s){ return num(val('f_'+s.id)); });
+  var have = parts.filter(function(x){ return x!=null; });
+  var s = have.length ? sum(have) : null;
+  if(s==null && t==null){ line.textContent = 'Fill the four sections and the total to see the gap to 140.'; line.className='note'; return; }
+  var base = (t!=null? t : s);
+  var gap = 140 - base;
+  var txt = '';
+  if(s!=null && t!=null) txt += 'Sections add to '+f1(s)+' of 200. ';
+  else if(s!=null) txt += 'Sections add to '+f1(s)+' of 200. ';
+  txt += gap>0 ? f1(gap)+' below 140.' : (gap===0 ? 'Exactly on 140.' : f1(-gap)+' above 140.');
+  line.textContent = txt;
+  line.className = 'note ' + (gap>0 ? '' : 'ok');
+}
+
+function updateHoursLine(){
+  var line = document.getElementById('hoursLine');
+  if(!line) return;
+  var total = num(val('f_hours'));
+  var hs = SUBJECTS.map(function(s){ return num(val('f_'+s.id+'_h')); });
+  var have = hs.filter(function(x){ return x!=null; });
+  if(!have.length){ line.textContent = 'Subject hours are optional. If you fill them, they should add up to the day total.'; line.className='note'; return; }
+  var s = sum(have);
+  var txt = 'Subjects add to '+f1(s)+' h';
+  if(total!=null){
+    var diff = s-total;
+    txt += ' · day total '+f1(total)+' h';
+    if(Math.abs(diff) >= 0.25) txt += ' · '+(diff>0?'over':'short')+' by '+f1(Math.abs(diff))+' h';
+    else txt += ' · matches';
+    line.className = 'note ' + (Math.abs(diff)<0.25 ? 'ok' : 'warn');
+  } else { line.className='note'; }
+  line.textContent = txt;
+}
+
+function readForm(date){
+  var rec = blankDay(date);
+  rec.hours = num(val('f_hours'));
+  rec.sleep = num(val('f_sleep'));
+  rec.energy = num(segVal('f_energy'));
+  var g = segVal('f_gym'); rec.gym = g==='yes' ? true : (g==='no' ? false : null);
+  rec.diet = segVal('f_diet') || null;
+  rec.mock.taken = segVal('f_mock')==='yes';
+  if(rec.mock.taken){
+    rec.mock.total = num(val('f_total'));
+    SECTION_KEYS.forEach(function(s){ rec.mock[s.id] = num(val('f_'+s.id)); });
+    rec.mock.neg = num(val('f_neg'));
+    rec.mock.paper = (val('f_paper')||'').trim();
+  }
+  rec.errors.concept = num(val('f_ec'));
+  rec.errors.calc = num(val('f_ecal'));
+  rec.errors.silly = num(val('f_es'));
+  rec.errors.time = num(val('f_et'));
+  rec.weakTopic = (val('f_weak')||'').trim();
+  rec.tomorrowFirst = (val('f_tomorrow')||'').trim();
+  rec.notes = (val('f_notes')||'').trim();
+  SUBJECTS.forEach(function(s){
+    var x = rec.subjects[s.id];
+    x.hours = num(val('f_'+s.id+'_h'));
+    x.pyq = num(val('f_'+s.id+'_pyq'));
+    x.topic = (val('f_'+s.id+'_topic')||'').trim();
+    var cb = document.getElementById('f_'+s.id+'_rev');
+    x.revised = !!(cb && cb.checked);
+    x.revisedTopic = x.revised ? (val('f_'+s.id+'_revtopic')||'').trim() : '';
+  });
+  rec.updatedAt = new Date().toISOString();
+  return rec;
+}
+
+function bindToday(){
+  var prev = document.getElementById('prevDay');
+  var next = document.getElementById('nextDay');
+  var back = document.getElementById('toToday');
+  if(prev) prev.onclick = function(){ cur.date = addDays(cur.date,-1); render(); };
+  if(next) next.onclick = function(){ cur.date = addDays(cur.date,1); render(); };
+  if(back) back.onclick = function(e){ e.preventDefault(); cur.date = todayISO(); render(); };
+
+  bindSeg('f_energy');
+  bindSeg('f_gym');
+  bindSeg('f_diet');
+  bindSeg('f_mock', function(v){
+    var body = document.getElementById('mockBody');
+    if(body) body.style.display = (v==='yes' ? 'block' : 'none');
+    updateMockLine();
+  });
+
+  ['f_total','f_en','f_re','f_ma','f_gk'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', updateMockLine);
+  });
+  ['f_hours','f_maths_h','f_reasoning_h','f_english_h','f_gk_h'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', updateHoursLine);
+  });
+  SUBJECTS.forEach(function(s){
+    var cb = document.getElementById('f_'+s.id+'_rev');
+    var wrap = document.getElementById('f_'+s.id+'_revtopic_wrap');
+    if(cb && wrap) cb.addEventListener('change', function(){ wrap.style.display = cb.checked ? 'block' : 'none'; });
+  });
+
+  var saveBtn = document.getElementById('saveBtn');
+  if(saveBtn) saveBtn.onclick = onSave;
+
+  var clearBtn = document.getElementById('clearBtn');
+  if(clearBtn) clearBtn.onclick = onClear;
+
+  var useSug = document.getElementById('useSug');
+  if(useSug) useSug.onclick = function(){
+    var s = suggestion();
+    if(!s) return;
+    var f = document.getElementById('f_tomorrow');
+    if(f) f.value = s.text;
+    var card = document.getElementById('sugCard');
+    if(card) card.style.display = 'none';
+    setStatus('ok', 'Filled in above. Save the day to keep it.');
+  };
+
+  var chips = document.getElementById('histChips');
+  if(chips) chips.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[data-goto]') : null;
+    if(!a) return;
+    e.preventDefault();
+    cur.date = a.getAttribute('data-goto');
+    render();
+  });
+
+  updateMockLine();
+  updateHoursLine();
+}
+
+var clearArmed = false;
+function onClear(){
+  var date = cur.date;
+  var btn = document.getElementById('clearBtn');
+  if(state.days[date]){
+    if(!clearArmed){
+      clearArmed = true;
+      btn.textContent = 'Tap again to delete';
+      setTimeout(function(){ clearArmed = false; if(btn && btn.isConnected) btn.textContent = 'Delete this day'; }, 4000);
+      return;
+    }
+    clearArmed = false;
+    delete state.days[date];
+    saveState();
+    if(cfgReady()){ queue('del:'+date); pushKey('del:'+date).then(function(){ saveState(); updateSyncUI(); }).catch(function(){ saveState(); updateSyncUI(); }); }
+    render();
+    setStatus('warn','Deleted on this device.' + (cfgReady()?' Removing it from your sheet…':''));
+    return;
+  }
+  // unsaved form: just reset the fields
+  cur.date = date;
+  render();
+  setStatus('', 'Form cleared.');
+}
+
+function onSave(){
+  var date = cur.date;
+  var rec = readForm(date);
+  state.days[date] = rec;
+  var stored = saveState();
+  var chips = document.getElementById('histChips');
+  if(chips){
+    var logged = Object.keys(state.days).sort().slice(-14).reverse();
+    chips.innerHTML = histChipsHTML(logged);
+  }
+  var btn = document.getElementById('clearBtn');
+  if(btn) btn.textContent = 'Delete this day';
+  if(!stored){
+    setStatus('bad','Could not write to this browser (storage full or blocked). Copy your numbers somewhere safe.');
+    return;
+  }
+  if(!cfgReady()){
+    setStatus('ok','Saved on this device.');
+    updateSyncUI();
+    return;
+  }
+  queue('day:'+date);
+  saveState();
+  setStatus('warn','Saved on this device. Sending to your sheet…');
+  updateSyncUI();
+  pushKey('day:'+date).then(function(){
+    saveState(); updateSyncUI();
+    setStatus('ok','Saved on this device and in your sheet.');
+  }).catch(function(err){
+    saveState(); updateSyncUI();
+    setStatus('bad','Saved on this device, not yet in your sheet. It will retry. <a href="#" id="retryNow">Retry now</a>');
+    var r = document.getElementById('retryNow');
+    if(r) r.onclick = function(e){
+      e.preventDefault();
+      setStatus('warn','Retrying…');
+      syncAll().then(function(res){
+        setStatus(res && res.failed ? 'bad' : 'ok', res && res.failed ? 'Still not reaching the sheet. Check the URL and secret in Settings.' : 'Saved on this device and in your sheet.');
+      });
+    };
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Charts                                                              */
+/* ------------------------------------------------------------------ */
+function lineChart(points, opts){
+  opts = opts || {};
+  var W = 320, H = 150, padL = 26, padR = 10, padT = 12, padB = 20;
+  var maxY = opts.max || 200;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  var n = points.length;
+  function X(i){ return n <= 1 ? padL + iw/2 : padL + (iw * i / (n-1)); }
+  function Y(v){ return padT + ih * (1 - clamp(v,0,maxY)/maxY); }
+  var s = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opts.aria||'chart')+'">';
+  [0, 50, 100, 150, 200].forEach(function(g){
+    if(g > maxY) return;
+    s += '<line x1="'+padL+'" y1="'+Y(g)+'" x2="'+(W-padR)+'" y2="'+Y(g)+'" stroke="#f0ece4" stroke-width="1"/>';
+    s += '<text x="'+(padL-5)+'" y="'+(Y(g)+3.5)+'" font-size="8" fill="#9a968d" text-anchor="end">'+g+'</text>';
+  });
+  if(opts.ref!=null){
+    s += '<line x1="'+padL+'" y1="'+Y(opts.ref)+'" x2="'+(W-padR)+'" y2="'+Y(opts.ref)+'" stroke="#9a5a17" stroke-width="1" stroke-dasharray="4 3"/>';
+    s += '<text x="'+(W-padR)+'" y="'+(Y(opts.ref)-4)+'" font-size="8" fill="#9a5a17" text-anchor="end">'+esc(opts.refLabel||opts.ref)+'</text>';
+  }
+  if(n){
+    var d = '', dots = '';
+    points.forEach(function(p,i){
+      d += (i? 'L':'M') + X(i).toFixed(1) + ' ' + Y(p.value).toFixed(1) + ' ';
+      dots += '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.value).toFixed(1)+'" r="3" fill="#2f5d50"/>';
+    });
+    if(n > 1) s += '<path d="'+d+'" fill="none" stroke="#2f5d50" stroke-width="2" stroke-linejoin="round"/>';
+    s += dots;
+    s += '<text x="'+X(0)+'" y="'+(H-6)+'" font-size="8" fill="#9a968d" text-anchor="start">'+esc(points[0].label)+'</text>';
+    if(n > 1) s += '<text x="'+X(n-1)+'" y="'+(H-6)+'" font-size="8" fill="#9a968d" text-anchor="end">'+esc(points[n-1].label)+'</text>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+function barChart(items, opts){
+  opts = opts || {};
+  var W = 320, H = 130, padL = 22, padR = 8, padT = 10, padB = 20;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  var maxV = Math.max(opts.max||0, 1);
+  items.forEach(function(it){ if(it.value > maxV) maxV = it.value; });
+  maxV = Math.max(maxV, opts.ref||0) * 1.08;
+  var n = Math.max(items.length, 1);
+  var bw = Math.min(26, (iw/n) * 0.62);
+  function Y(v){ return padT + ih * (1 - clamp(v,0,maxV)/maxV); }
+  var s = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opts.aria||'chart')+'">';
+  s += '<line x1="'+padL+'" y1="'+(padT+ih)+'" x2="'+(W-padR)+'" y2="'+(padT+ih)+'" stroke="#e6e2d9" stroke-width="1"/>';
+  items.forEach(function(it,i){
+    var cx = padL + (iw/n) * (i + 0.5);
+    var hgt = Math.max(1, (padT+ih) - Y(it.value));
+    var col = it.color || '#2f5d50';
+    s += '<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+Y(it.value).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="2" fill="'+col+'"/>';
+    if(it.label) s += '<text x="'+cx.toFixed(1)+'" y="'+(H-6)+'" font-size="8" fill="#9a968d" text-anchor="middle">'+esc(it.label)+'</text>';
+  });
+  if(opts.ref!=null){
+    s += '<line x1="'+padL+'" y1="'+Y(opts.ref).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+Y(opts.ref).toFixed(1)+'" stroke="#9a5a17" stroke-width="1" stroke-dasharray="4 3"/>';
+    s += '<text x="'+(padL+2)+'" y="'+(Y(opts.ref)-4).toFixed(1)+'" font-size="8" fill="#9a5a17">'+esc(opts.refLabel||opts.ref)+'</text>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+function stat(k, v, s){
+  return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';
+}
+function deltaHTML(now, prev, label){
+  if(now==null) return '';
+  if(prev==null) return '<span class="tiny faint">nothing logged '+(label||'before')+'</span>';
+  var d = now - prev;
+  if(Math.abs(d) < 0.05) return '<span class="tiny faint">same as '+(label||'before')+'</span>';
+  var up = d > 0;
+  return '<span class="tiny" style="color:'+(up?'#2a5548':'#a33a32')+'">'+(up?'+':'')+f1(d)+' vs '+(label||'before')+'</span>';
+}
+
+/* ------------------------------------------------------------------ */
+/* Trend                                                               */
+/* ------------------------------------------------------------------ */
+function viewTrend(){
+  var all = dayList();
+  var m = mockList(all);
+  var totals = m.map(function(d){ return num(d.mock.total); });
+  var av = avg(totals);
+  var best = totals.length ? Math.max.apply(null, totals) : null;
+  var latest = totals.length ? totals[totals.length-1] : null;
+  var hrs = all.filter(function(d){ return num(d.hours)!=null; });
+  var avgH = hrs.length ? avg(hrs.map(function(d){ return num(d.hours); })) : null;
+
+  var h = '<div class="card"><div class="cardhead"><h2>Trend</h2><span class="tiny faint">all logged days</span></div>';
+  if(!all.length){
+    return h + '<div class="empty">Nothing logged yet.<br>Save a day on Today and this fills in.</div></div>';
+  }
+  h += '<div class="stats">' +
+    stat('Days logged', String(all.length), '') +
+    stat('Mocks', String(m.length), '') +
+    stat('Average', f1(av), 'of 200') +
+    stat('Gap to 140', av==null?'–':f1(140-av), av!=null && 140-av>0 ? 'marks short' : 'at or above') +
+    stat('Best', f1(best), '') +
+    stat('Latest', f1(latest), m.length? fmtShort(m[m.length-1].date) : '') +
+    stat('Hours / day', f1(avgH), hrs.length+(hrs.length===1?' day logged':' days logged')) +
+    stat('Streak', String(streak()), streak()===1?'day':'days') +
+  '</div></div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Mock totals</h2><span class="tiny faint">target 140</span></div>';
+  if(m.length){
+    h += lineChart(m.map(function(d){ return {label:fmtShort(d.date), value:num(d.mock.total)}; }), {max:200, ref:140, refLabel:'140 target', aria:'Mock totals against the 140 target'});
+  } else {
+    h += '<div class="empty">No mocks logged yet.</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Sections</h2><span class="tiny faint">average of 50</span></div>';
+  var anySection = false;
+  h += '<div class="bars">';
+  SECTION_KEYS.forEach(function(s){
+    var a = sectionAvg(s.id, all);
+    if(a!=null) anySection = true;
+    var cls = a==null ? '' : (a < 20 ? 'low' : (a < 30 ? 'mid' : ''));
+    h += '<div class="bar"><span>'+esc(s.name)+'</span><span class="track"><span class="fill '+cls+'" style="width:'+(a==null?0:clamp(a/50*100,0,100))+'%"></span></span><span class="val">'+(a==null?'–':f1(a))+'</span></div>';
+  });
+  h += '</div>';
+  h += '<p class="tiny muted" style="margin-top:10px">An equal share of 140 is 35 in each section. Anything under 20 is where the marks are.</p>';
+  if(!anySection) h += '<div class="empty">Section scores appear once you log a mock with the four parts.</div>';
+  h += '</div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Hours</h2><span class="tiny faint">plan is 12 a day</span></div>';
+  var recent = all.slice(-14);
+  h += barChart(recent.map(function(d){ return {label:parseISO(d.date).getDate(), value:num(d.hours)||0, color:(num(d.hours)>=12?'#2f5d50':'#c0703f')}; }), {ref:12, refLabel:'12 h', aria:'Daily study hours against the 12 hour plan'});
+  h += '<p class="tiny muted" style="margin-top:8px">Last '+recent.length+' logged days. Green days hit 12 hours.</p></div>';
+
+  var et = errorTotals(all);
+  var etTotal = et.concept+et.calc+et.silly+et.time;
+  if(etTotal){
+    h += '<div class="card"><div class="cardhead"><h2>Why marks went</h2><span class="tiny faint">'+etTotal+' errors</span></div><div class="bars">';
+    ['concept','calc','silly','time'].forEach(function(k){
+      var share = et[k]/etTotal*100;
+      h += '<div class="bar"><span>'+esc(k.charAt(0).toUpperCase()+k.slice(1))+'</span><span class="track"><span class="fill" style="width:'+share.toFixed(1)+'%"></span></span><span class="val">'+et[k]+'</span></div>';
+    });
+    h += '</div></div>';
+  }
+
+  var wt = weakTopics(all, 8);
+  h += '<div class="card"><div class="cardhead"><h2>Weak topics</h2><span class="tiny faint">most logged</span></div>';
+  if(wt.length){
+    h += '<table><thead><tr><th>Topic</th><th class="n">Times</th><th class="n">Last</th></tr></thead><tbody>' +
+      wt.map(function(t){ return '<tr><td>'+esc(t.label)+'</td><td class="n">'+t.n+'</td><td class="n faint">'+esc(fmtShort(t.last))+'</td></tr>'; }).join('') +
+      '</tbody></table>';
+  } else {
+    h += '<div class="empty">Log a weakest topic on a day and it shows up here, ranked.</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ------------------------------------------------------------------ */
+/* Week                                                                */
+/* ------------------------------------------------------------------ */
+function weekLabel(start){
+  var end = addDays(start, 6);
+  var a = parseISO(start), b = parseISO(end);
+  if(a.getMonth()===b.getMonth()) return a.getDate()+'–'+b.getDate()+' '+MON[b.getMonth()];
+  return a.getDate()+' '+MON[a.getMonth()]+' – '+b.getDate()+' '+MON[b.getMonth()];
+}
+
+function viewWeek(){
+  var start = cur.weekStart;
+  var end = addDays(start, 6);
+  var days = dayListBetween(start, end);
+  var prevStart = addDays(start,-7), prevEnd = addDays(start,-1);
+  var prevDays = dayListBetween(prevStart, prevEnd);
+  var m = mockList(days), pm = mockList(prevDays);
+  var hrs = sum(days.map(function(d){ return num(d.hours)||0; }));
+  var avgTotal = avg(m.map(function(d){ return num(d.mock.total); }));
+  var bestTotal = m.length ? Math.max.apply(null, m.map(function(d){ return num(d.mock.total); })) : null;
+
+  var h = '<div class="card"><div class="stepper">' +
+    '<button type="button" id="prevWeek">← Earlier</button>' +
+    '<div class="date">'+esc(weekLabel(start))+'<div class="tiny faint">Mon – Sun</div></div>' +
+    '<button type="button" id="nextWeek">Later →</button></div></div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>This week</h2><span class="tiny faint">'+esc(fmtShort(start))+'</span></div>';
+  h += '<div class="stats">' +
+    stat('Days logged', days.length+' of 7', '') +
+    stat('Hours', f1(hrs)+' of 84', '') +
+    stat('Mocks', String(m.length), '') +
+    stat('Average', f1(avgTotal), avgTotal==null?'no mock':(140-avgTotal>0? f1(140-avgTotal)+' short of 140':'above 140')) +
+  '</div>';
+  if(bestTotal!=null) h += '<p class="tiny muted" style="margin:10px 0 0">Best mock this week: <strong>'+f1(bestTotal)+'</strong>.</p>';
+  h += '</div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Sections vs last week</h2><span class="tiny faint">of 50</span></div><div class="bars">';
+  SECTION_KEYS.forEach(function(s){
+    var a = sectionAvg(s.id, days), p = sectionAvg(s.id, prevDays);
+    var cls = a==null ? '' : (a < 20 ? 'low' : (a < 30 ? 'mid' : ''));
+    h += '<div class="bar"><span>'+esc(s.name)+'</span><span class="track"><span class="fill '+cls+'" style="width:'+(a==null?0:clamp(a/50*100,0,100))+'%"></span></span><span class="val">'+(a==null?'–':f1(a))+'</span></div>';
+    h += '<div style="margin:-5px 0 7px 81px">'+deltaHTML(a,p,'last week')+'</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Day by day</h2></div><table><thead><tr><th>Day</th><th class="n">Hours</th><th class="n">Mock</th><th>Weak topic</th></tr></thead><tbody>';
+  var anyDay = false;
+  for(var i=0;i<7;i++){
+    var d = addDays(start,i);
+    var r = state.days[d];
+    if(r) anyDay = true;
+    h += '<tr><td'+(d===todayISO()?' style="font-weight:600"':'')+'>'+esc(fmtDay(d))+'</td>' +
+      '<td class="n">'+(r&&num(r.hours)!=null?f1(num(r.hours)):'–')+'</td>' +
+      '<td class="n">'+(r&&r.mock&&r.mock.taken&&num(r.mock.total)!=null?f1(num(r.mock.total)):'–')+'</td>' +
+      '<td class="small muted">'+esc(r?r.weakTopic:'')+'</td></tr>';
+  }
+  h += '</tbody></table>';
+  if(!anyDay) h += '<div class="empty">Nothing logged this week yet.</div>';
+  h += '</div>';
+
+  var et = errorTotals(days);
+  var etTotal = et.concept+et.calc+et.silly+et.time;
+  if(etTotal){
+    h += '<div class="card"><div class="cardhead"><h2>Errors</h2><span class="tiny faint">'+etTotal+' this week</span></div>' +
+      '<div class="g4">' +
+      '<div class="stat" style="border:1px solid var(--line2);border-radius:10px"><div class="k">Concept</div><div class="v">'+et.concept+'</div></div>' +
+      '<div class="stat" style="border:1px solid var(--line2);border-radius:10px"><div class="k">Calc</div><div class="v">'+et.calc+'</div></div>' +
+      '<div class="stat" style="border:1px solid var(--line2);border-radius:10px"><div class="k">Silly</div><div class="v">'+et.silly+'</div></div>' +
+      '<div class="stat" style="border:1px solid var(--line2);border-radius:10px"><div class="k">Time</div><div class="v">'+et.time+'</div></div>' +
+      '</div></div>';
+  }
+
+  var wt = weakTopics(days, 5);
+  if(wt.length){
+    h += '<div class="card"><div class="cardhead"><h2>Top weak topics</h2></div><div class="chips">' +
+      wt.map(function(t){ return '<span class="chip">'+esc(t.label)+' · '+t.n+'</span>'; }).join('') + '</div></div>';
+  }
+
+  /* three questions */
+  var wk = state.weeks[start] || {};
+  var prevWk = state.weeks[addDays(start,-7)] || {};
+  h += '<div class="card"><div class="cardhead"><h2>Sunday review</h2><span class="tiny faint">'+esc(weekLabel(start))+'</span></div>';
+  h += '<div class="q"><div class="qt">1. What cost you the most marks this week?</div>' +
+       '<textarea id="w_q1" placeholder="One or two lines.">'+esc(wk.q1||'')+'</textarea></div>';
+  h += '<div class="q"><div class="qt">2. What exactly will you change next week?</div>' +
+       '<textarea id="w_q2" placeholder="One or two lines.">'+esc(wk.q2||'')+'</textarea></div>';
+  h += '<div class="q"><div class="qt">3. Did you do what you said last week?</div>' +
+       (prevWk.q2 ? '<div class="qa">Last week you said: '+esc(prevWk.q2)+'</div>' : '<div class="qa">No answer saved for last week.</div>') +
+       '<textarea id="w_q3" placeholder="Yes, partly, no, and why.">'+esc(wk.q3||'')+'</textarea></div>';
+  h += '<button class="btn primary wide" type="button" id="saveWeek">Save review</button><div class="status" id="weekStatus"></div>';
+  h += '</div>';
+
+  return h;
+}
+
+function bindWeek(){
+  var p = document.getElementById('prevWeek'), n = document.getElementById('nextWeek');
+  if(p) p.onclick = function(){ cur.weekStart = addDays(cur.weekStart,-7); render(); };
+  if(n) n.onclick = function(){ cur.weekStart = addDays(cur.weekStart,7); render(); };
+  var b = document.getElementById('saveWeek');
+  if(!b) return;
+  b.onclick = function(){
+    var start = cur.weekStart;
+    var rec = {
+      weekStart: start,
+      label: weekLabel(start),
+      q1: (val('w_q1')||'').trim(),
+      q2: (val('w_q2')||'').trim(),
+      q3: (val('w_q3')||'').trim(),
+      updatedAt: new Date().toISOString()
+    };
+    state.weeks[start] = rec;
+    saveState();
+    var st = document.getElementById('weekStatus');
+    if(!cfgReady()){
+      st.className = 'status ok'; st.textContent = 'Saved on this device.';
+      updateSyncUI();
+      return;
+    }
+    queue('week:'+start); saveState(); updateSyncUI();
+    st.className = 'status warn'; st.textContent = 'Saved on this device. Sending to your sheet…';
+    pushKey('week:'+start).then(function(){
+      saveState(); updateSyncUI();
+      st.className = 'status ok'; st.textContent = 'Saved on this device and in your sheet.';
+    }).catch(function(){
+      saveState(); updateSyncUI();
+      st.className = 'status bad'; st.textContent = 'Saved on this device, not yet in your sheet. It will retry.';
+    });
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Month                                                               */
+/* ------------------------------------------------------------------ */
+function monthKeyOf(iso){ return iso.slice(0,7); }
+function viewMonth(){
+  var key = cur.month;
+  var y = +key.slice(0,4), mo = +key.slice(5,7)-1;
+  var dim = daysInMonth(y, mo);
+  var first = key+'-01', last = key+'-'+pad2(dim);
+  var days = dayListBetween(first, last);
+  var m = mockList(days);
+  var hrs = sum(days.map(function(d){ return num(d.hours)||0; }));
+  var avgTotal = avg(m.map(function(d){ return num(d.mock.total); }));
+  var best = m.length ? Math.max.apply(null, m.map(function(d){ return num(d.mock.total); })) : null;
+
+  var pmY = (mo===0) ? y-1 : y, pmM = (mo===0) ? 11 : mo-1;
+  var prevKey = pmY+'-'+pad2(pmM+1);
+  var prevDays = dayListBetween(prevKey+'-01', prevKey+'-'+pad2(daysInMonth(pmY, pmM)));
+
+  var h = '<div class="card"><div class="stepper">' +
+    '<button type="button" id="prevMonth">← Earlier</button>' +
+    '<div class="date">'+esc(fmtMonth(y,mo))+'<div class="tiny faint">'+days.length+' of '+dim+' days logged</div></div>' +
+    '<button type="button" id="nextMonth">Later →</button></div></div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Month</h2></div><div class="stats">' +
+    stat('Days', days.length+' / '+dim, '') +
+    stat('Hours', f0(hrs), 'plan '+f0(dim*12)) +
+    stat('Mocks', String(m.length), '') +
+    stat('Average', f1(avgTotal), avgTotal==null?'no mock':(140-avgTotal>0? f1(140-avgTotal)+' short':'above 140')) +
+    stat('Best', f1(best), '') +
+    stat('Hours / day', days.length?f1(hrs/days.length):'–', '') +
+  '</div></div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Trend</h2><span class="tiny faint">target 140</span></div>';
+  if(m.length){
+    h += lineChart(m.map(function(d){ return {label:fmtShort(d.date), value:num(d.mock.total)}; }), {max:200, ref:140, refLabel:'140', aria:'Mock totals this month'});
+  } else {
+    h += '<div class="empty">No mocks logged this month.</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Sections vs last month</h2><span class="tiny faint">of 50</span></div><div class="bars">';
+  SECTION_KEYS.forEach(function(s){
+    var a = sectionAvg(s.id, days), p = sectionAvg(s.id, prevDays);
+    var cls = a==null ? '' : (a < 20 ? 'low' : (a < 30 ? 'mid' : ''));
+    h += '<div class="bar"><span>'+esc(s.name)+'</span><span class="track"><span class="fill '+cls+'" style="width:'+(a==null?0:clamp(a/50*100,0,100))+'%"></span></span><span class="val">'+(a==null?'–':f1(a))+'</span></div>';
+    h += '<div style="margin:-5px 0 7px 81px">'+deltaHTML(a,p,'last month')+'</div>';
+  });
+  h += '</div></div>';
+
+  /* weeks in the month */
+  var weeks = {};
+  days.forEach(function(d){
+    var ws = mondayOf(d.date);
+    (weeks[ws] = weeks[ws] || []).push(d);
+  });
+  var wkeys = Object.keys(weeks).sort();
+  if(wkeys.length){
+    h += '<div class="card"><div class="cardhead"><h2>By week</h2></div><table><thead><tr><th>Week</th><th class="n">Days</th><th class="n">Hours</th><th class="n">Avg mock</th></tr></thead><tbody>';
+    var bestW=null, worstW=null;
+    wkeys.forEach(function(ws){
+      var ds = weeks[ws];
+      var hm = mockList(ds);
+      var a = avg(hm.map(function(d){ return num(d.mock.total); }));
+      var row = {ws:ws, a:a, hours:sum(ds.map(function(d){ return num(d.hours)||0; }))};
+      if(a!=null){ if(!bestW||a>bestW.a) bestW=row; if(!worstW||a<worstW.a) worstW=row; }
+      h += '<tr><td>'+esc(weekLabel(ws))+'</td><td class="n">'+ds.length+'</td><td class="n">'+f1(row.hours)+'</td><td class="n">'+(a==null?'–':f1(a))+'</td></tr>';
+    });
+    h += '</tbody></table>';
+    if(bestW && worstW && bestW.ws!==worstW.ws){
+      h += '<p class="small muted" style="margin:10px 0 0">Best week <strong>'+esc(weekLabel(bestW.ws))+'</strong> at '+f1(bestW.a)+'. Weakest <strong>'+esc(weekLabel(worstW.ws))+'</strong> at '+f1(worstW.a)+'.</p>';
+    }
+    h += '</div>';
+  }
+
+  var wt = weakTopics(days, 6);
+  if(wt.length){
+    h += '<div class="card"><div class="cardhead"><h2>Weak topics</h2></div><div class="chips">' +
+      wt.map(function(t){ return '<span class="chip">'+esc(t.label)+' · '+t.n+'</span>'; }).join('') + '</div></div>';
+  }
+  return h;
+}
+
+function bindMonth(){
+  var p = document.getElementById('prevMonth'), n = document.getElementById('nextMonth');
+  if(p) p.onclick = function(){
+    var y=+cur.month.slice(0,4), mo=+cur.month.slice(5,7)-1;
+    mo--; if(mo<0){ mo=11; y--; }
+    cur.month = y+'-'+pad2(mo+1); render();
+  };
+  if(n) n.onclick = function(){
+    var y=+cur.month.slice(0,4), mo=+cur.month.slice(5,7)-1;
+    mo++; if(mo>11){ mo=0; y++; }
+    cur.month = y+'-'+pad2(mo+1); render();
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Settings                                                            */
+/* ------------------------------------------------------------------ */
+function viewSettings(){
+  var h = '';
+  h += '<div class="card"><div class="cardhead"><h2>Your Google Sheet</h2><span class="tiny faint">'+(cfgReady()?'connected':'not set up')+'</span></div>';
+  h += '<p class="small muted" style="margin:0 0 12px">Paste the web app URL and the secret from your Apps Script. Until you do, entries stay in this browser only.</p>';
+  h += '<div class="field"><label class="fl" for="s_url">Web app URL</label>' +
+       '<input id="s_url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(state.cfg.url)+'"></div>';
+  h += '<div class="field"><label class="fl" for="s_secret">Secret</label>' +
+       '<input id="s_secret" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="the SECRET from Code.gs" value="'+esc(state.cfg.secret)+'"></div>';
+  h += '<button class="btn primary wide" type="button" id="saveCfg">Save and test</button>';
+  h += '<div class="status" id="cfgStatus"></div>';
+  h += '</div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>Sync</h2><span class="tiny faint">'+timeAgo(state.lastSync)+'</span></div>';
+  h += '<div class="stats">' +
+    stat('Days here', String(Object.keys(state.days).length), '') +
+    stat('Waiting', String(pendingCount()), pendingCount()?'to reach the sheet':'nothing queued') +
+  '</div>';
+  h += '<div class="row" style="margin-top:12px">' +
+    '<button class="btn sm" type="button" id="syncNow">Sync now</button>' +
+    '<button class="btn sm ghost" type="button" id="exportBtn">Download backup</button>' +
+  '</div>';
+  h += '<div class="status" id="syncStatus"></div>';
+  h += '</div>';
+
+  h += '<div class="card"><div class="cardhead"><h2>How this works</h2></div>' +
+    '<p class="small muted">Every save writes to this browser first, so an entry is never lost when the network or the sheet is down. Then it posts the day to your sheet. On load, the app pulls the whole history back and keeps the newer copy of each date, so your phone and your laptop end up with the same log.</p>' +
+    '<p class="small muted">The secret stops a stranger who finds the URL from writing to your sheet. Anyone holding both the URL and the secret can read and write it, so keep them to yourself.</p>' +
+    '<p class="small muted" style="margin-bottom:0">Setup steps are in SETUP.md next to this file. You can redo them any time; nothing here breaks if the sheet is offline.</p>' +
+  '</div>';
+  return h;
+}
+
+function bindSettings(){
+  var save = document.getElementById('saveCfg');
+  if(save) save.onclick = function(){
+    var url = (val('s_url')||'').trim().replace(/\s+/g,'');
+    var sec = (val('s_secret')||'').trim();
+    var st = document.getElementById('cfgStatus');
+    if(!url || !sec){
+      state.cfg = {url:url, secret:sec};
+      saveState(); updateSyncUI();
+      st.className = 'status warn'; st.textContent = 'Saved. Add both the URL and the secret to turn syncing on.';
+      return;
+    }
+    if(!/^https?:\/\//.test(url)){
+      st.className = 'status bad'; st.textContent = 'That needs to start with https://. Paste the whole web app URL.';
+      return;
+    }
+    if(/docs\.google\.com|drive\.google\.com|spreadsheets/.test(url)){
+      st.className = 'status bad'; st.textContent = 'That is the spreadsheet link, not the web app. In Apps Script use Deploy > New deployment > Web app, then copy the /exec URL.';
+      return;
+    }
+    state.cfg = {url:url, secret:sec};
+    saveState(); updateSyncUI();
+    st.className = 'status warn'; st.textContent = 'Checking the sheet…';
+    syncAll().then(function(res){
+      var failed = res && res.failed;
+      render();
+      var st2 = document.getElementById('cfgStatus');
+      if(!st2) return;
+      if(failed){
+        st2.className = 'status bad';
+        st2.textContent = 'Saved, but the sheet did not answer. ' + (state.lastErr||'') + ' Check the deployment access is set to Anyone and the secret matches.';
+      } else {
+        st2.className = 'status ok';
+        st2.textContent = 'Connected. ' + Object.keys(state.days).length + ' days here, all sent.';
+      }
+    });
+  };
+
+  var sync = document.getElementById('syncNow');
+  if(sync) sync.onclick = function(){
+    var st = document.getElementById('syncStatus');
+    st.className = 'status warn'; st.textContent = 'Syncing…';
+    syncAll().then(function(res){
+      var st2 = document.getElementById('syncStatus');
+      if(!st2) return;
+      if(res && res.failed){ st2.className='status bad'; st2.textContent = 'Failed: '+(state.lastErr||'no reply'); }
+      else { st2.className='status ok'; st2.textContent = 'Synced. '+(res&&res.sent?res.sent+' sent. ':'')+'Everything matches.'; }
+      updateSyncUI();
+    });
+  };
+
+  var ex = document.getElementById('exportBtn');
+  if(ex) ex.onclick = exportBackup;
+}
+
+function exportBackup(){
+  var payload = {exportedAt:new Date().toISOString(), days:state.days, weeks:state.weeks};
+  var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ssc-tracker-backup-'+todayISO()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ------------------------------------------------------------------ */
+/* Router                                                              */
+/* ------------------------------------------------------------------ */
+var cur = {date:todayISO(), weekStart:mondayOf(todayISO()), month:todayISO().slice(0,7)};
+var lastRoute = null;
+
+function currentRoute(){
+  var r = (location.hash||'').replace(/^#/,'');
+  if(!r || r==='/') return 'today';
+  if(r.indexOf('/trend')===0) return 'trend';
+  if(r.indexOf('/week')===0) return 'week';
+  if(r.indexOf('/month')===0) return 'month';
+  if(r.indexOf('/settings')===0) return 'settings';
+  return 'today';
+}
+
+function render(){
+  var page = currentRoute();
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function(a){
+    a.classList.toggle('on', a.getAttribute('data-tab')===page);
+  });
+  var view = document.getElementById('view');
+  var html = '';
+  if(page==='trend') html = viewTrend();
+  else if(page==='week') html = viewWeek();
+  else if(page==='month') html = viewMonth();
+  else if(page==='settings') html = viewSettings();
+  else html = viewToday();
+  view.innerHTML = html;
+
+  if(page==='today') bindToday();
+  else if(page==='week') bindWeek();
+  else if(page==='month') bindMonth();
+  else if(page==='settings') bindSettings();
+
+  updateSyncUI();
+  if(page !== lastRoute){ window.scrollTo(0,0); lastRoute = page; }
+}
+
+function rerenderIfIdle(){
+  var a = document.activeElement;
+  if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  render();
+}
+
+function init(){
+  loadState();
+  cur.date = todayISO();
+  cur.weekStart = mondayOf(cur.date);
+  cur.month = cur.date.slice(0,7);
+
+  window.addEventListener('hashchange', render);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden || !cfgReady()) return;
+    if(Date.now() - lastAutoPull < 60000) return;
+    syncAll().then(rerenderIfIdle);
+  });
+  window.addEventListener('online', function(){ if(cfgReady()) syncAll().then(rerenderIfIdle); });
+  window.addEventListener('focus', function(){
+    if(!cfgReady()) return;
+    if(Date.now() - lastAutoPull < 120000) return;
+    syncAll().then(rerenderIfIdle);
+  });
+
+  render();
+
+  if(cfgReady()){
+    syncAll().then(rerenderIfIdle);
+    setInterval(function(){
+      if(pendingCount() && navigator.onLine !== false) flushPending().then(rerenderIfIdle);
+    }, 90000);
+  }
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
